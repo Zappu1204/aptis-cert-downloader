@@ -67,12 +67,14 @@
     </ol>
   </details>
 
-  <footer>Ảnh được tạo trực tiếp và không lưu lại trên máy chủ. Công cụ không liên quan tới British Council.</footer>
+  <footer>Ảnh chỉ được giữ tạm vài phút trong bộ nhớ máy chủ để bạn tải về, không lưu lại. Công cụ không liên quan tới British Council.</footer>
 </main>
 <script>
 const f = document.getElementById('f'), go = document.getElementById('go'), st = document.getElementById('status');
 const result = document.getElementById('result'), dl = document.getElementById('dl'), preview = document.getElementById('preview');
-let blobUrl = null, timer = null;
+let blobUrl = null;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const fmt = (sec) => sec >= 90 ? Math.round(sec / 60) + ' phút' : sec + ' giây';
 
 function setStatus(text, cls) { st.textContent = text; st.className = 'status' + (cls ? ' ' + cls : ''); }
 
@@ -82,19 +84,40 @@ f.addEventListener('submit', async (e) => {
   if (!/^https:\/\/credentials\.britishcouncil\.org\/[0-9a-f-]{36}.*[?&]key=/i.test(url)) {
     return setStatus('Link chưa đúng. Link phải bắt đầu bằng https://credentials.britishcouncil.org/ và có đoạn ?key=…', 'err');
   }
-  go.disabled = true; go.innerHTML = '<span class="spin"></span> Đang tạo ảnh…';
+  go.disabled = true; go.innerHTML = '<span class="spin"></span> Đang xử lý…';
   result.style.display = 'none';
   const t0 = Date.now();
-  timer = setInterval(() => setStatus(`Đang tạo ảnh, thường mất 15–40 giây… (${Math.round((Date.now() - t0) / 1000)} giây)`), 1000);
-  setStatus('Đang tạo ảnh, thường mất 15–40 giây…');
   try {
-    const r = await fetch('/api/render', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) });
-    if (!r.ok) {
-      let msg = 'Có lỗi xảy ra, vui lòng thử lại.';
-      try { msg = (await r.json()).error || msg; } catch {}
-      throw new Error(msg);
+    const call = async (path, opts) => {
+      const r = await fetch(path, opts);
+      if (!r.ok) {
+        let msg = 'Có lỗi xảy ra, vui lòng thử lại.';
+        try { msg = (await r.json()).error || msg; } catch {}
+        throw new Error(msg);
+      }
+      return r;
+    };
+    // 1) Lấy vé
+    let job = await (await call('/api/jobs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) })).json();
+    // 2) Hỏi tiến độ cho tới khi xong
+    let netErrors = 0;
+    while (job.status === 'queued' || job.status === 'running') {
+      const secs = Math.round((Date.now() - t0) / 1000);
+      if (job.status === 'queued' && job.position > 1) {
+        setStatus(`Đang xếp hàng: vị trí ${job.position} · còn khoảng ${fmt(job.etaSec)} (đã chờ ${secs} giây). Vui lòng giữ trang này mở.`);
+      } else if (job.status === 'queued') {
+        setStatus(`Sắp tới lượt bạn… (đã chờ ${secs} giây)`);
+      } else {
+        setStatus(`Đang tạo ảnh, khoảng ${fmt(job.etaSec)}… (đã chờ ${secs} giây)`);
+      }
+      await sleep(job.status === 'queued' && job.position > 5 ? 2000 : 1000);
+      try { job = await (await call('/api/jobs/' + job.id)).json(); netErrors = 0; }
+      catch (err) { if (err.message === 'Failed to fetch' && ++netErrors < 5) continue; throw err; }
     }
-    const blob = await r.blob();
+    if (job.status !== 'done') throw new Error(job.error || 'Có lỗi khi tạo ảnh, vui lòng thử lại.');
+    // 3) Tải ảnh
+    setStatus('Đang tải ảnh về…');
+    const blob = await (await call('/api/jobs/' + job.id + '/image')).blob();
     if (blobUrl) URL.revokeObjectURL(blobUrl);
     blobUrl = URL.createObjectURL(blob);
     dl.href = blobUrl; preview.src = blobUrl;
@@ -104,7 +127,6 @@ f.addEventListener('submit', async (e) => {
   } catch (err) {
     setStatus(err.message === 'Failed to fetch' ? 'Không kết nối được máy chủ, vui lòng thử lại.' : err.message, 'err');
   } finally {
-    clearInterval(timer);
     go.disabled = false; go.textContent = 'Tạo ảnh';
   }
 });

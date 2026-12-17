@@ -8,7 +8,8 @@ Người dùng → Cloudflare (proxy, SSL Full) → nginx :443 (chỉ nhận IP 
           → Node server.mjs 127.0.0.1:3000 → chrome-headless-shell (puppeteer-core)
 ```
 - `render.mjs`: mở trang chứng chỉ, tách khung A4 (793.688×1122.52 CSS px), bỏ `transform: scale`, chụp với deviceScaleFactor 2481/793.688.
-- `server.mjs`: hàng đợi 1 job, tối đa 5 job chờ, 10 lượt/10 phút/IP, timeout 75 s. Không lưu ảnh, không log link.
+- `server.mjs`: hàng đợi có vé (`POST /api/jobs` → hỏi `GET /api/jobs/:id` → tải `/image`), render `RENDER_CONCURRENCY` ảnh song song (mặc định 1), tối đa `MAX_QUEUE` vé chờ (200), 10 vé/10 phút/IP, timeout 75 s/ảnh. Ảnh giữ trong RAM 5 phút, không ghi đĩa, không log link.
+- Muốn render nhiều ảnh song song (VPS ≥ 2 GB RAM): thêm `Environment=RENDER_CONCURRENCY=2` vào `cert-app.service`, tăng `MemoryMax`, rồi `systemctl daemon-reload && systemctl restart cert-app`.
 - Chrome tự tắt sau 5 phút rảnh để trả RAM (đỉnh khoảng 470 MB khi render).
 
 ## Việc cần làm một lần ngoài VPS
@@ -52,7 +53,7 @@ scp server.mjs render.mjs aptis:/tmp/ && ssh aptis 'sudo install -o certapp -g c
 Cập nhật Chrome (vài tháng một lần): `cd /opt/cert-app && sudo -u certapp -H env HOME=/opt/cert-app npm run install-browser && sudo systemctl restart cert-app`.
 
 ## Kiểm tra và xử lý sự cố
-- Trạng thái: `systemctl status cert-app nginx`, `curl -s 127.0.0.1:3000/healthz`.
+- Trạng thái: `systemctl status cert-app nginx`, `curl -s 127.0.0.1:3000/healthz` (số ảnh đang chạy/chờ, thời gian render trung bình).
 - Log (chỉ ghi ok/fail và thời gian, không ghi link): `journalctl -u cert-app -f`.
 - Lỗi "Không tìm thấy chứng chỉ": link sai/thu hồi, **hoặc** British Council đổi giao diện. Lúc đó cần sửa selector `[role=tabpanel] .certificate.a4 .certificate-inner` trong `render.mjs`.
 - Lỗi "Ảnh ra sai kích thước" hoặc ảnh trắng: xem ghi chú trong `render.mjs`. Phải reset transform SAU khi đổi viewport, và phải chụp bằng cùng một CDP session.

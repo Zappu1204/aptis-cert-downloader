@@ -105,18 +105,28 @@ export async function renderCertificate(url, { timeoutMs = 60000 } = {}) {
       else req.continue().catch(() => {});
     });
 
+    // API credential của Accredible trả lỗi (404/410…) -> báo ngay, không chờ hết timeout
+    let apiFailed = false;
+    page.on('response', (r) => {
+      if (/\/v1\/recipient\/credentials\/[0-9a-f-]{36}\?/.test(r.url()) && r.status() >= 400) apiFailed = true;
+    });
+
     await page.setViewport({ width: 1280, height: 1400, deviceScaleFactor: 1 });
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: left() });
 
     // Chờ chứng chỉ (khung trong tabpanel) và ảnh nền tải xong
-    try {
-      await page.waitForFunction(() => {
+    const notFound = () => new RenderError('NOT_FOUND', 'Không tìm thấy chứng chỉ ở link này (link sai, hết hạn hoặc đã bị thu hồi).');
+    const readyTimeout = Date.now() + Math.min(left(), 45000);
+    for (;;) {
+      if (apiFailed) throw notFound();
+      const ready = await page.evaluate(() => {
         const inner = document.querySelector('[role=tabpanel] .certificate.a4 .certificate-inner');
         const bg = inner?.querySelector('.certificate-bg img');
         return !!(bg && bg.complete && bg.naturalWidth > 0);
-      }, { timeout: left(), polling: 300 });
-    } catch {
-      throw new RenderError('NOT_FOUND', 'Không tìm thấy chứng chỉ ở link này (link sai, hết hạn hoặc đã bị thu hồi).');
+      }).catch(() => false);
+      if (ready) break;
+      if (Date.now() > readyTimeout) throw notFound();
+      await sleep(300);
     }
 
     // Cô lập khung chứng chỉ, đưa lên góc trên-trái, bỏ thu nhỏ
