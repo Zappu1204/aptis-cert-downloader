@@ -1,0 +1,29 @@
+[Unit]
+Description=cert-app: tải ảnh chứng chỉ Aptis 2481x3509
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=certapp
+Group=certapp
+WorkingDirectory=/opt/cert-app
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=3000
+ExecStart=/usr/bin/node server.mjs
+Restart=always
+RestartSec=3
+MemoryMax=700M
+MemorySwapMax=1G
+TasksMax=200
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/opt/cert-app
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

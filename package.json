@@ -1,0 +1,15 @@
+{
+  "name": "cert-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Dán link chứng chỉ British Council (Aptis) → tải ảnh PNG 2481x3509 (A4 300 dpi)",
+  "scripts": {
+    "start": "node server.mjs",
+    "install-browser": "bash deploy/install-browser.sh"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "puppeteer-core": "^24.0.0"
+  }
+}

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tải ảnh chứng chỉ Aptis sắc nét (A4 300 dpi)</title>
+<meta name="description" content="Dán link chứng chỉ British Council Aptis, tải ảnh PNG 2481×3509 px sắc nét để in A4.">
+<style>
+  :root { --brand:#23085a; --accent:#e5002b; --bg:#f5f4f9; --text:#1d1b26; --muted:#6b6880; --ok:#0a7a3e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+  main { max-width: 640px; margin: 0 auto; padding: 32px 18px 48px; }
+  h1 { color:var(--brand); font-size: 1.6rem; margin: 0 0 6px; }
+  .sub { color:var(--muted); margin:0 0 22px; }
+  .card { background:#fff; border-radius:14px; padding:20px; box-shadow:0 2px 12px rgba(35,8,90,.08); }
+  label { font-weight:600; display:block; margin-bottom:8px; }
+  textarea { width:100%; min-height:92px; padding:12px; font-size:15px; border:1.5px solid #cfcbe0; border-radius:10px; resize:vertical; font-family:inherit; word-break:break-all; }
+  textarea:focus { outline:none; border-color:var(--brand); }
+  button, .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; width:100%; margin-top:14px; padding:14px; font-size:17px; font-weight:700; border:0; border-radius:10px; background:var(--brand); color:#fff; cursor:pointer; text-decoration:none; }
+  button:disabled { opacity:.6; cursor:wait; }
+  .btn.dl { background:var(--accent); }
+  .status { margin-top:14px; font-size:15px; min-height:1.5em; }
+  .status.err { color:var(--accent); font-weight:600; }
+  .status.ok { color:var(--ok); font-weight:600; }
+  .spin { width:18px; height:18px; border:3px solid rgba(255,255,255,.4); border-top-color:#fff; border-radius:50%; animation:s 1s linear infinite; }
+  @keyframes s { to { transform:rotate(360deg); } }
+  #result { display:none; margin-top:18px; }
+  #result img { width:100%; border:1px solid #ddd; border-radius:6px; background:#fff; }
+  .hint { font-size:14px; color:var(--muted); margin-top:10px; }
+  details { margin-top:22px; }
+  summary { cursor:pointer; font-weight:600; color:var(--brand); }
+  ol { padding-left:20px; }
+  .gh { position:fixed; top:14px; right:14px; color:var(--muted); opacity:.55; line-height:0; transition:opacity .15s; }
+  .gh:hover, .gh:focus-visible { opacity:1; color:var(--brand); }
+  footer { margin-top:28px; font-size:13px; color:var(--muted); text-align:center; }
+</style>
+</head>
+<body>
+<a class="gh" href="https://github.com/Zappu1204/aptis-cert-downloader" target="_blank" rel="noopener" title="Mã nguồn mở trên GitHub" aria-label="Mã nguồn mở trên GitHub">
+  <svg width="22" height="22" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+</a>
+<main>
+  <h1>Tải ảnh chứng chỉ Aptis sắc nét</h1>
+  <p class="sub">Dán link chứng chỉ British Council, nhận ảnh PNG <b>2481 × 3509 px</b> (A4, 300 dpi) để in.</p>
+
+  <div class="card">
+    <form id="f">
+      <label for="url">Link chứng chỉ</label>
+      <textarea id="url" name="url" placeholder="https://credentials.britishcouncil.org/xxxxxxxx-xxxx-…?key=…" required autocomplete="off" spellcheck="false"></textarea>
+      <button id="go" type="submit">Tạo ảnh</button>
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+    </form>
+
+    <div id="result">
+      <a id="dl" class="btn dl" download="chung-chi-aptis.png">⬇ Tải ảnh về máy</a>
+      <p class="hint">Trên điện thoại: nếu bấm tải không được, hãy nhấn giữ vào ảnh bên dưới rồi chọn “Lưu ảnh”.</p>
+      <img id="preview" alt="Ảnh chứng chỉ">
+    </div>
+  </div>
+
+  <details>
+    <summary>Lấy link chứng chỉ ở đâu?</summary>
+    <ol>
+      <li>Mở email từ British Council / Accredible báo đã có chứng chỉ Aptis.</li>
+      <li>Bấm vào nút xem chứng chỉ để mở trang <i>credentials.britishcouncil.org</i>.</li>
+      <li>Sao chép toàn bộ địa chỉ trên thanh trình duyệt (có đoạn <code>?key=…</code>) và dán vào ô ở trên.</li>
+    </ol>
+  </details>
+
+  <footer>Ảnh được tạo trực tiếp và không lưu lại trên máy chủ. Công cụ không liên quan tới British Council.</footer>
+</main>
+<script>
+const f = document.getElementById('f'), go = document.getElementById('go'), st = document.getElementById('status');
+const result = document.getElementById('result'), dl = document.getElementById('dl'), preview = document.getElementById('preview');
+let blobUrl = null, timer = null;
+
+function setStatus(text, cls) { st.textContent = text; st.className = 'status' + (cls ? ' ' + cls : ''); }
+
+f.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const url = document.getElementById('url').value.trim();
+  if (!/^https:\/\/credentials\.britishcouncil\.org\/[0-9a-f-]{36}.*[?&]key=/i.test(url)) {
+    return setStatus('Link chưa đúng. Link phải bắt đầu bằng https://credentials.britishcouncil.org/ và có đoạn ?key=…', 'err');
+  }
+  go.disabled = true; go.innerHTML = '<span class="spin"></span> Đang tạo ảnh…';
+  result.style.display = 'none';
+  const t0 = Date.now();
+  timer = setInterval(() => setStatus(`Đang tạo ảnh, thường mất 15–40 giây… (${Math.round((Date.now() - t0) / 1000)} giây)`), 1000);
+  setStatus('Đang tạo ảnh, thường mất 15–40 giây…');
+  try {
+    const r = await fetch('/api/render', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) });
+    if (!r.ok) {
+      let msg = 'Có lỗi xảy ra, vui lòng thử lại.';
+      try { msg = (await r.json()).error || msg; } catch {}
+      throw new Error(msg);
+    }
+    const blob = await r.blob();
+    if (blobUrl) URL.revokeObjectURL(blobUrl);
+    blobUrl = URL.createObjectURL(blob);
+    dl.href = blobUrl; preview.src = blobUrl;
+    result.style.display = 'block';
+    setStatus('Xong! Ảnh 2481 × 3509 px đã sẵn sàng.', 'ok');
+    result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (err) {
+    setStatus(err.message === 'Failed to fetch' ? 'Không kết nối được máy chủ, vui lòng thử lại.' : err.message, 'err');
+  } finally {
+    clearInterval(timer);
+    go.disabled = false; go.textContent = 'Tạo ảnh';
+  }
+});
+</script>
+</body>
+</html>
